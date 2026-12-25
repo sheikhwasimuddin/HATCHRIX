@@ -61,7 +61,6 @@ Sheikh_Wasimuddin_IoT_Assessment/
 ├── screenshots/                # Dashboard verification screenshots
 ├── README.md                   # Project overview and run instructions
 ├── DATA_FLOW.md                # Architecture & data flow explanation
-└── SUBMISSION_CHECKLIST.md     # Deliverables checklist
 ```
 
 ---
@@ -89,4 +88,3 @@ Because this project uses pure HTML, CSS, and JavaScript, **no installation or s
 - **Single Virtual Sensor:** The dashboard currently monitors one simulated probe (`TEMP-LAB-01`). Multi-sensor support can be added easily by instantiating multiple `VirtualTemperatureSensor` objects.
 - **Visual/Text Alerts Only:** Alerts are displayed on the dashboard without audible alarms, email, or SMS notifications.
 - **Optional External Fonts:** Google Fonts (`Plus Jakarta Sans` and `JetBrains Mono`) load when internet is available; if offline, the dashboard cleanly falls back to system sans-serif and monospace fonts while Chart.js continues working offline.
-- **Manual Demo Video:** The 2–3 minute screen recording must be captured manually using a screen recorder before final submission.
