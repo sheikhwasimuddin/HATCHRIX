@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HATCHRIX Lab · Virtual Temperature Monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z" />
+            <circle cx="11.5" cy="17.5" r="1.4" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-title">
+            <span class="brand-wordmark">HATCHRIX</span>
+            <span class="brand-sep">/</span>
+            <span class="brand-sub">Virtual Lab Monitor</span>
+          </div>
+          <p class="brand-meta">
+            <span class="mono" id="sensorIdLabel">TEMP-LAB-01</span>
+            <span class="meta-dot">·</span>
+            <span>Digital Physics Laboratory</span>
+            <span class="meta-dot">·</span>
+            <span class="mono" id="storageModeLabel">Local Storage Active</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn-ghost" id="exportBtn" title="Download recorded readings as CSV">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>Export CSV</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle color theme" title="Toggle light/dark theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+          </svg>
+        </button>
+
+        <div class="status-pill standby" id="headerStatusPill">
+          <span class="status-dot"></span>
+          <span id="headerStatusText">Standby</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Control Bar -->
+    <section class="control-strip" aria-label="Monitoring Controls">
+      <div class="control-group">
+        <button type="button" class="btn btn-primary" id="startBtn">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M7 5.2v13.6a1 1 0 0 0 1.52.85l10.6-6.8a1 1 0 0 0 0-1.7L8.52 4.35A1 1 0 0 0 7 5.2z" />
+          </svg>
+          <span>Start Monitoring</span>
+        </button>
+
+        <button type="button" class="btn btn-secondary" id="stopBtn" disabled>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="6" y="6" width="12" height="12" rx="2" />
+          </svg>
+          <span>Stop Monitoring</span>
+        </button>
+
+        <button type="button" class="btn btn-danger-outline" id="resetBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          <span>Reset Data</span>
+        </button>
+      </div>
+
+      <div class="control-group control-group-right">
+        <div class="segmented-control" role="group" aria-label="Sampling interval">
+          <span class="segmented-label">Interval</span>
+          <button type="button" class="seg-btn" data-interval="2.0">2.0s</button>
+          <button type="button" class="seg-btn active" data-interval="2.5">2.5s</button>
+          <button type="button" class="seg-btn" data-interval="3.0">3.0s</button>
+        </div>
+
+        <button type="button" class="btn btn-subtle" id="heatPulseBtn" title="Temporarily simulate a lab heat source to test the >35°C alert">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+          </svg>
+          <span>Simulate Heat</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Dynamic Alert Banner -->
+    <section class="alert-banner standby" id="alertBanner" role="status" aria-live="polite">
+      <div class="alert-indicator">
+        <span class="alert-dot"></span>
+      </div>
+      <div class="alert-content">
+        <strong class="alert-title" id="alertTitle">System Ready · Monitoring Standby</strong>
+        <p class="alert-desc" id="alertDesc">
+          Press <strong>Start Monitoring</strong> to stream simulated temperature readings from <span class="mono">TEMP-LAB-01</span>. Threshold is set at <span class="mono">35.0°C</span>.
+        </p>
+      </div>
+      <div class="alert-meta mono" id="alertMeta">THR 35.0 °C</div>
+    </section>
+
+    <!-- Primary Metrics Grid -->
+    <section class="metrics-grid" aria-label="Temperature Metrics">
+      <!-- Current Hero Reading -->
+      <article class="card hero-card" id="currentCard">
+        <div class="card-head">
+          <span class="eyebrow">Current Temperature</span>
+          <span class="delta-badge neutral mono" id="currentDelta">—</span>
+        </div>
+
+        <div class="hero-readout">
+          <span class="hero-value mono" id="currentValue">--.--</span>
+          <span class="hero-unit">°C</span>
+        </div>
+
+        <div class="thermal-scale" aria-label="Temperature position between 20 and 40 degrees Celsius">
+          <div class="scale-track">
+            <div class="scale-safe"></div>
+            <div class="scale-danger"></div>
+            <div class="scale-fill" id="scaleFill"></div>
+            <div class="scale-threshold" style="left: 75%;" title="Alert threshold: 35.0 °C"></div>
+            <div class="scale-marker" id="scaleMarker"></div>
+          </div>
+          <div class="scale-labels mono">
+            <span>20°</span>
+            <span>25°</span>
+            <span>30°</span>
+            <span class="threshold-label">35°</span>
+            <span>40°</span>
+          </div>
+        </div>
+
+        <div class="hero-foot">
+          <span id="currentAdvisory">Awaiting first reading</span>
+          <span class="mono" id="currentTimestamp">--:--:--</span>
+        </div>
+      </article>
+
+      <!-- Secondary KPI Cards -->
+      <div class="kpi-stack">
+        <article class="card kpi-card">
+          <div class="card-head">
+            <span class="eyebrow">Minimum</span>
+            <span class="kpi-icon kpi-min" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M6 13l6 6 6-6" />
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-readout">
+            <span class="kpi-value mono" id="minValue">--.--</span>
+            <span class="kpi-unit">°C</span>
+          </div>
+          <p class="kpi-meta" id="minMeta">No samples recorded</p>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="card-head">
+            <span class="eyebrow">Maximum</span>
+            <span class="kpi-icon kpi-max" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 19V5M6 11l6-6 6 6" />
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-readout">
+            <span class="kpi-value mono" id="maxValue">--.--</span>
+            <span class="kpi-unit">°C</span>
+          </div>
+          <p class="kpi-meta" id="maxMeta">No samples recorded</p>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="card-head">
+            <span class="eyebrow">Average</span>
+            <span class="kpi-icon kpi-avg" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 12h16" />
+                <path d="M7 7l3 5-3 5M17 7l-3 5 3 5" opacity="0.55" />
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-readout">
+            <span class="kpi-value mono" id="avgValue">--.--</span>
+            <span class="kpi-unit">°C</span>
+          </div>
+          <p class="kpi-meta" id="avgMeta">0 samples · 0 alerts</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Chart + Telemetry Panel -->
+    <section class="main-grid">
+      <article class="card chart-card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Live Temperature Trend</h2>
+            <p class="section-sub">Real-time thermal curve with <span class="mono">35.0°C</span> safety threshold reference</p>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-item">
+              <i class="swatch swatch-normal"></i> Normal
+            </span>
+            <span class="legend-item">
+              <i class="swatch swatch-alert"></i> Alert &gt;35°C
+            </span>
+            <span class="legend-item">
+              <i class="swatch swatch-threshold"></i> Threshold
+            </span>
+          </div>
+        </div>
+
+        <div class="chart-wrap">
+          <canvas id="temperatureChart" aria-label="Live temperature chart"></canvas>
+          <div class="chart-empty" id="chartEmpty">
+            <div class="empty-glyph" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg>
+            </div>
+            <p class="empty-title">No live waveform yet</p>
+            <p class="empty-sub">Start monitoring to plot incoming readings in real time.</p>
+          </div>
+        </div>
+      </article>
+
+      <aside class="card telemetry-card">
+        <div class="section-head compact">
+          <div>
+            <h2 class="section-title">Session Telemetry</h2>
+            <p class="section-sub">Distribution, data pipeline &amp; probe specs</p>
+          </div>
+        </div>
+
+        <!-- Ratio bar -->
+        <div class="telemetry-block">
+          <div class="ratio-head">
+            <span>Thermal Status Ratio</span>
+            <span class="mono" id="ratioLabel">0 / 0</span>
+          </div>
+          <div class="ratio-track">
+            <div class="ratio-normal" id="ratioNormal" style="width: 0%;"></div>
+            <div class="ratio-alert" id="ratioAlert" style="width: 0%;"></div>
+          </div>
+          <div class="ratio-stats">
+            <div>
+              <span class="tiny-label">Normal Readings</span>
+              <strong class="mono" id="normalCount">0</strong>
+            </div>
+            <div class="align-right">
+              <span class="tiny-label">Alert Readings</span>
+              <strong class="mono text-alert" id="alertCount">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- IoT Data Pipeline -->
+        <div class="telemetry-block">
+          <div class="tiny-section-title">Data Communication Flow</div>
+          <ol class="pipeline" id="pipelineDiagram">
+            <li>
+              <span class="pipe-node">01</span>
+              <div class="pipe-copy">
+                <strong>Virtual Sensor</strong>
+                <span>JS thermal model (sensor.js)</span>
+              </div>
+            </li>
+            <li>
+              <span class="pipe-node">02</span>
+              <div class="pipe-copy">
+                <strong>Real-Time Processor</strong>
+                <span>Min / max / avg / alerts</span>
+              </div>
+            </li>
+            <li>
+              <span class="pipe-node">03</span>
+              <div class="pipe-copy">
+                <strong>Browser Storage</strong>
+                <span>localStorage persistence</span>
+              </div>
+            </li>
+            <li>
+              <span class="pipe-node">04</span>
+              <div class="pipe-copy">
+                <strong>Live Dashboard</strong>
+                <span>Chart.js + DOM updates</span>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <!-- Compact Probe Specs -->
+        <div class="telemetry-block spec-block">
+          <dl class="spec-grid">
+            <div>
+              <dt>Sensor Range</dt>
+              <dd class="mono">20.0 – 40.0 °C</dd>
+            </div>
+            <div>
+              <dt>Alert Threshold</dt>
+              <dd class="mono">35.0 °C</dd>
+            </div>
+            <div>
+              <dt>Sampling Rate</dt>
+              <dd class="mono" id="specInterval">Every 2.5 s</dd>
+            </div>
+            <div>
+              <dt>Total Logged</dt>
+              <dd class="mono" id="specTotal">0 readings</dd>
+            </div>
+          </dl>
+        </div>
+      </aside>
+    </section>
+
+    <!-- History Table -->
+    <section class="card table-card" aria-label="Reading History Log">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">
+            Stored Readings Log
+            <span class="count-chip mono" id="tableCountChip">0</span>
+          </h2>
+          <p class="section-sub">Saved locally in browser storage with ISO timestamps and threshold status</p>
+        </div>
+
+        <div class="filter-tabs" role="tablist" aria-label="Filter readings">
+          <button type="button" class="filter-tab active" data-filter="all" role="tab" aria-selected="true">All Readings</button>
+          <button type="button" class="filter-tab" data-filter="alert" role="tab" aria-selected="false">Alerts Only</button>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 72px;">#</th>
+              <th>Timestamp</th>
+              <th>Sensor ID</th>
+              <th class="num">Temperature</th>
+              <th class="num">Change</th>
+              <th class="right">Status</th>
+            </tr>
+          </thead>
+          <tbody id="readingsTableBody">
+            <tr class="table-empty-row">
+              <td colspan="6">No temperature readings stored yet. Click <strong>Start Monitoring</strong> to begin capturing data.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <span>HATCHRIX Software-Based IoT &amp; Data Monitoring Assessment</span>
+      <span class="footer-sep">·</span>
+      <span>Sheikh Wasimuddin</span>
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="vendor/chart.umd.min.js"></script>
+  <script src="js/sensor.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
