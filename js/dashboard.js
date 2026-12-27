@@ -51,6 +51,9 @@
     alertTitle: document.getElementById("alertTitle"),
     alertDesc: document.getElementById("alertDesc"),
     alertMeta: document.getElementById("alertMeta"),
+    emergencyDialog: document.getElementById("emergencyDialog"),
+    emergencyTemperature: document.getElementById("emergencyTemperature"),
+    emergencyCancelBtn: document.getElementById("emergencyCancelBtn"),
 
     currentCard: document.getElementById("currentCard"),
     currentValue: document.getElementById("currentValue"),
@@ -538,10 +541,16 @@
      Monitoring Lifecycle
      -------------------------------------------------------------------------- */
   function sampleOnce() {
+    const previousTemp = sensor.currentTemp;
     const reading = sensor.read(storage.peekNextId());
     storage.add(reading);
     lastAddedId = reading.id;
     renderAll();
+
+    if (previousTemp <= THRESHOLD_C && reading.temperature_c > THRESHOLD_C) {
+      el.emergencyTemperature.textContent = `${reading.temperature_c.toFixed(2)}°C`;
+      el.emergencyDialog.showModal();
+    }
   }
 
   function startMonitoring() {
@@ -593,6 +602,7 @@
     el.startBtn.addEventListener("click", startMonitoring);
     el.stopBtn.addEventListener("click", () => stopMonitoring(false));
     el.resetBtn.addEventListener("click", resetData);
+    el.emergencyCancelBtn.addEventListener("click", () => el.emergencyDialog.close());
 
     el.heatPulseBtn.addEventListener("click", () => {
       sensor.triggerHeatPulse(5);

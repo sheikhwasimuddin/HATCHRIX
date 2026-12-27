@@ -383,6 +383,24 @@
     </footer>
   </div>
 
+  <!-- Threshold-crossing emergency dialog -->
+  <dialog class="emergency-dialog" id="emergencyDialog" aria-labelledby="emergencyTitle" aria-describedby="emergencyDescription">
+    <section class="emergency-panel">
+      <div class="emergency-label">EMERGENCY · TEMPERATURE LIMIT EXCEEDED</div>
+      <h2 id="emergencyTitle">Critical Temperature Alert</h2>
+      <p class="emergency-reading">
+        Current reading: <strong class="mono" id="emergencyTemperature">--.--°C</strong>
+      </p>
+      <p class="emergency-description" id="emergencyDescription">
+        The laboratory temperature has crossed the safe limit of 35.0°C.
+      </p>
+      <p class="emergency-note">Cancel closes this warning. Temperature monitoring will continue.</p>
+      <button type="button" class="btn emergency-cancel" id="emergencyCancelBtn" autofocus>
+        Cancel Alert
+      </button>
+    </section>
+  </dialog>
+
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

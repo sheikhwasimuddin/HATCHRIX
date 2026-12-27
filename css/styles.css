@@ -1354,6 +1354,100 @@ html[data-theme="dark"] .btn-primary {
   transform: translateY(0);
 }
 
+/* Emergency threshold dialog */
+.emergency-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 24px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  place-items: center;
+}
+
+.emergency-dialog[open] {
+  display: grid;
+}
+
+.emergency-dialog::backdrop {
+  background: rgba(180, 20, 20, 0.56);
+  animation: emergency-flash 0.8s ease-in-out infinite alternate;
+}
+
+.emergency-panel {
+  width: min(100%, 500px);
+  padding: 32px;
+  border: 2px solid var(--alert-bright);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: 0 20px 70px rgba(80, 0, 0, 0.45);
+  text-align: center;
+}
+
+.emergency-label {
+  color: var(--alert);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.emergency-panel h2 {
+  margin: 12px 0;
+  color: var(--alert);
+  font-size: 26px;
+}
+
+.emergency-reading {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 16px;
+}
+
+.emergency-reading strong {
+  color: var(--alert);
+  font-size: 22px;
+}
+
+.emergency-description {
+  margin: 14px 0 0;
+  color: var(--text);
+}
+
+.emergency-note {
+  margin: 14px 0 22px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.emergency-cancel {
+  min-width: 150px;
+  border-color: var(--alert);
+  background: var(--alert);
+  color: #ffffff;
+}
+
+.emergency-cancel:hover {
+  background: var(--alert-bright);
+}
+
+@keyframes emergency-flash {
+  from { background: rgba(180, 20, 20, 0.36); }
+  to { background: rgba(230, 15, 15, 0.72); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emergency-dialog::backdrop {
+    animation: none;
+    background: rgba(180, 20, 20, 0.58);
+  }
+}
+
 /* ----------------------------------------------------------------------------
    Responsive
    ---------------------------------------------------------------------------- */
@@ -1386,5 +1480,9 @@ html[data-theme="dark"] .btn-primary {
 
   .alert-banner {
     flex-wrap: wrap;
+  }
+
+  .emergency-panel {
+    padding: 26px 20px;
   }
 }

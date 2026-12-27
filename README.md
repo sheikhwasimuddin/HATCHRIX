@@ -27,6 +27,7 @@ A refined, instrument-grade web dashboard simulating a digital Physics laborator
   - Safe threshold set at **35.0 °C**.
   - Displays a calm **Normal Operating Status** banner at or below 35.0 °C (with an advisory cue when approaching within 3 °C).
   - Triggers a crisp **High Temperature Warning** banner, red header pill, red chart markers, and highlighted log rows whenever temperature exceeds **35.0 °C**.
+  - On each crossing from at-or-below to above **35.0 °C**, opens a screen-wide flashing red emergency dialog with the current reading. **Cancel Alert** (or Escape) dismisses the dialog while monitoring continues; reduced-motion settings disable the flashing.
 - **Persistent Data Storage & Export**
   - Saves every reading in browser `localStorage` so history survives page refreshes.
   - Filterable reading history log (**All Readings** / **Alerts Only**).
