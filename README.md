@@ -1,93 +1,89 @@
-# Virtual Sensor Monitoring & Real-Time Data Dashboard
+# HATCHRIX Virtual Temperature Monitor
 
-**Assessment:** HATCHRIX Software-Based IoT & Data Monitoring Assessment  
-**Candidate:** Sheikh Wasimuddin  
-**Architecture:** Pure HTML5, CSS3, and Vanilla JavaScript (zero backend / no physical hardware required)
+A browser-based dashboard for monitoring a simulated laboratory temperature sensor. It generates readings in real time, visualizes temperature trends, records history locally, and warns when the safe temperature limit is crossed.
 
-A refined, instrument-grade web dashboard simulating a digital Physics laboratory temperature probe (`TEMP-LAB-01`). It generates realistic timestamped readings every **2–3 seconds** between **20.0 °C and 40.0 °C**, processes statistics in real time, raises visual alerts above **35.0 °C**, stores history persistently in browser `localStorage`, and plots live trends using Chart.js.
+> **This is a software simulation.** It does not connect to a physical sensor, control laboratory equipment, or send alerts outside the browser.
 
----
+## Features
 
-## Key Features
+- Simulated `TEMP-LAB-01` readings from **20.0 °C to 40.0 °C**.
+- Adjustable sampling interval: **2.0 s**, **2.5 s** (default), or **3.0 s**.
+- Live current, minimum, maximum, and average readings, plus a trend chart and history table.
+- **35.0 °C** alert threshold, with status indicators and highlighted alert readings.
+- On a crossing from **at or below 35.0 °C** to **above 35.0 °C**, a full-screen emergency dialog appears over a flashing red screen. Select **Cancel Alert** or press **Escape** to dismiss it; monitoring continues. The dialog appears again if the temperature later drops to or below the threshold and crosses it again.
+- **Simulate Heat** control for trying the alert workflow.
+- Light and dark themes, alert-only history filtering, and CSV export.
+- Local browser storage for up to the latest **500 readings**.
+- Responsive layout; Chart.js is bundled locally. Google Fonts are optional and fall back to system fonts when offline.
 
-- **Virtual Temperature Sensor (`js/sensor.js`)**
-  - Smooth bounded thermal drift simulation (20.0 °C – 40.0 °C) combining sinusoidal heating/cooling drift with controlled noise.
-  - Configurable sampling interval: **2.0 s**, **2.5 s** (default), or **3.0 s**.
-  - Optional **Simulate Heat** pulse button to smoothly raise the probe above 35.0 °C for testing the alert workflow on demand.
-  - ISO-8601 local timestamp attached to every generated reading.
-- **Real-Time Data Processing (`js/storage.js`)**
-  - Live calculation of **Current**, **Minimum**, **Maximum**, and **Average** temperature (°C).
-  - Tracks total readings, normal vs. alert distribution ratio, and delta (`Δ°C`) from the previous sample.
-- **Classy Interactive Dashboard (`index.html`, `css/styles.css`, `js/dashboard.js`)**
-  - Precision horizontal thermal range gauge (20°C–40°C) with a marked 35.0°C threshold tick.
-  - Live-updating **Chart.js** spline graph with dashed **35.0 °C threshold reference**, subtle high-temperature band, color-coded alert markers, and hover tooltips.
-  - **Start Monitoring**, **Stop Monitoring**, and **Reset Data** controls.
-  - Light theme (*Alabaster Instrument*, default) and Dark theme (*Obsidian Lab*) toggle.
-- **Alert System**
-  - Safe threshold set at **35.0 °C**.
-  - Displays a calm **Normal Operating Status** banner at or below 35.0 °C (with an advisory cue when approaching within 3 °C).
-  - Triggers a crisp **High Temperature Warning** banner, red header pill, red chart markers, and highlighted log rows whenever temperature exceeds **35.0 °C**.
-  - On each crossing from at-or-below to above **35.0 °C**, opens a screen-wide flashing red emergency dialog with the current reading. **Cancel Alert** (or Escape) dismisses the dialog while monitoring continues; reduced-motion settings disable the flashing.
-- **Persistent Data Storage & Export**
-  - Saves every reading in browser `localStorage` so history survives page refreshes.
-  - Filterable reading history log (**All Readings** / **Alerts Only**).
-  - One-click **Export CSV** download and complete **Reset Data** clearing.
-  - Offline-ready: Chart.js is bundled locally inside `vendor/chart.umd.min.js`.
+## Run the dashboard
 
----
+No package installation or build step is required. For reliable browser storage, serve the project folder locally:
 
-## Technologies Used
+1. Open a terminal in the project directory.
+2. Start a local web server:
 
-- **HTML5** — Semantic structure and accessible live status regions
-- **CSS3** — Custom design tokens, responsive CSS Grid/Flexbox, Light/Dark themes
-- **JavaScript (ES6+)** — Modular virtual sensor, statistics processor, storage manager, and UI controller
-- **Chart.js v4.4.7** (local bundle in `vendor/chart.umd.min.js`) — Real-time line chart and custom threshold plugin
-- **Browser `localStorage` API** — Client-side data persistence
+   ```powershell
+   py -m http.server 8000
+   ```
 
----
+   If `py` is not available, use `python -m http.server 8000`.
+3. Open [http://localhost:8000](http://localhost:8000) in a modern browser.
+4. Select **Start Monitoring**.
+5. To try the emergency alert, select **Simulate Heat** while monitoring and allow the readings to cross 35.0 °C.
+6. Stop the server with `Ctrl+C` in the terminal when finished.
 
-## Project Structure
+You can also open `index.html` directly, but browser behavior for local-file storage can vary. The local server option is recommended.
+
+## Using the dashboard
+
+| Control | What it does |
+| --- | --- |
+| **Start Monitoring** | Starts sampling and immediately records a reading. |
+| **Stop Monitoring** | Pauses sampling without deleting recorded readings. |
+| **Reset Data** | Stops sampling, clears stored readings, and resets the simulated sensor. |
+| **Interval** | Changes the time between readings while monitoring. |
+| **Simulate Heat** | Applies a short simulated heat pulse to the sensor. |
+| **Alerts Only** | Filters the history table to readings above the threshold. |
+| **Export CSV** | Downloads the readings currently retained in browser storage. |
+| **Theme button** | Switches between light and dark themes. |
+
+The emergency dialog is a visual warning only. Dismissing it does not stop monitoring, and this prototype does not provide an emergency shutdown or physical safety response.
+
+## Data and privacy
+
+- Readings are saved in the current browser's `localStorage` under `hatchrix_iot_readings_v1`.
+- Storage is limited to the latest 500 readings. Data is specific to the browser and site origin; it is not uploaded to a server or shared between browsers.
+- **Reset Data** removes the saved readings for this dashboard. Clearing browser site data also removes them.
+- CSV export includes reading ID, timestamp, sensor ID, temperature, change, threshold, and status.
+
+## Project layout
 
 ```text
-Sheikh_Wasimuddin_IoT_Assessment/
-├── index.html                  # Main dashboard entry point
-├── css/
-│   └── styles.css              # Design system (Light & Dark themes)
-├── js/
-│   ├── sensor.js               # VirtualTemperatureSensor simulator module
-│   ├── storage.js              # localStorage persistence, stats & CSV export
-│   └── dashboard.js            # UI controller, Chart.js graph & alert logic
-├── vendor/
-│   └── chart.umd.min.js        # Local offline copy of Chart.js 4.4.7
-├── screenshots/                # Dashboard verification screenshots
-├── README.md                   # Project overview and run instructions
-├── DATA_FLOW.md                # Architecture & data flow explanation
-└── SUBMISSION_CHECKLIST.md     # Deliverables checklist
+.
+|-- index.html                 # Dashboard structure and controls
+|-- css/
+|   `-- styles.css             # Themes, responsive layout, charts, and alert styles
+|-- js/
+|   |-- sensor.js              # Simulated temperature sensor
+|   |-- storage.js             # Local persistence, statistics, and CSV export
+|   `-- dashboard.js           # Dashboard rendering, chart, and alert behavior
+|-- vendor/
+|   `-- chart.umd.min.js       # Local Chart.js bundle
+|-- screenshots/               # Example dashboard screenshots
+|-- DATA_FLOW.md               # Detailed data flow and processing notes
+`-- README.md
 ```
 
----
+## Implementation notes
 
-## How to Run (Step-by-Step)
+- The sensor simulation combines a drifting temperature equilibrium with small random variations and clamps output to the configured sensor range.
+- The dashboard refreshes its chart and metrics as readings arrive. The chart displays up to the latest 40 points.
+- Readings at exactly **35.0 °C** are normal; readings **greater than 35.0 °C** are alerts.
+- The emergency screen uses the browser's native modal dialog behavior. Its flashing effect is disabled when the operating system requests reduced motion.
 
-Because this project uses pure HTML, CSS, and JavaScript, **no installation or server setup is required**.
+## Limitations
 
-1. Extract or open the folder `Sheikh_Wasimuddin_IoT_Assessment`.
-2. Double-click **`index.html`** to open it in any modern browser (Chrome, Edge, Firefox, Safari).
-3. Click **Start Monitoring** to begin generating simulated temperature readings every 2.5 seconds.
-4. *(Optional)* Switch the sampling interval between **2.0s**, **2.5s**, and **3.0s**.
-5. *(Optional)* Click **Simulate Heat** while monitoring to smoothly push the temperature above **35.0 °C** and observe the warning banner, red chart segments, and highlighted log entries.
-6. Click **Stop Monitoring** to pause sampling at any time.
-7. Click **Export CSV** to download all recorded readings, or **Reset Data** to clear stored history and return to standby.
-
-*(Optional local server command if preferred: `python -m http.server 8000` and open `http://localhost:8000`.)*
-
----
-
-## Known Limitations & Honest Notes
-
-- **Client-Side Storage Only:** Readings are persisted in browser `localStorage` (capped at the latest 500 readings). Data is tied to the specific browser/origin and is not synced to a remote database or cloud service.
-- **Software-Simulated Probe:** No physical hardware (ESP32/Arduino/DS18B20) or external MQTT/Firebase broker is connected, as this is a software-only prototype.
-- **Single Virtual Sensor:** The dashboard currently monitors one simulated probe (`TEMP-LAB-01`). Multi-sensor support can be added easily by instantiating multiple `VirtualTemperatureSensor` objects.
-- **Visual/Text Alerts Only:** Alerts are displayed on the dashboard without audible alarms, email, or SMS notifications.
-- **Optional External Fonts:** Google Fonts (`Plus Jakarta Sans` and `JetBrains Mono`) load when internet is available; if offline, the dashboard cleanly falls back to system sans-serif and monospace fonts while Chart.js continues working offline.
-- **Manual Demo Video:** The 2–3 minute screen recording must be captured manually using a screen recorder before final submission.
+- There is one simulated sensor and no physical hardware or external data source.
+- Storage and notifications are browser-local; there is no server, account, remote backup, audible alarm, email, or SMS.
+- Simulated values are for demonstration and should not be used for real-world monitoring or safety decisions.
